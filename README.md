@@ -50,16 +50,12 @@ Jalankan perintah berikut untuk membuat dan memasang (*mount*) virtual flashdisk
 ```bash
 hdiutil create -size 20m -fs MS-DOS -volname VirtualDongle VirtualDongle.dmg
 hdiutil attach VirtualDongle.dmg
+```
 
 ### Di Windows (Disk Management)
 1. Tekan `Win + R`, ketik `diskmgmt.msc`, lalu tekan **Enter** untuk membuka **Disk Management**.
 2. Klik menu **Action > Create VHD**.
 3. Klik **Browse** untuk menentukan lokasi penyimpanan (misal `C:\VirtualDongle.vhd`), isi ukuran **`20 MB`**, pilih format **VHD** dan **Fixed size**, lalu klik **OK**.
-4. Di panel bawah, klik kanan pada kotak disk baru (`Disk 1` / `Disk 2` yang bertuliskan *Not Initialized*) $\rightarrow$ pilih **Initialize Disk** $\rightarrow$ pilih **MBR** $\rightarrow$ **OK**.
-5. Klik kanan area hitam **Unallocated** $\rightarrow$ **New Simple Volume...** $\rightarrow$ **Next** $\rightarrow$ pilih huruf drive (misal `E:`) $\rightarrow$ pilih File System **`FAT32`** atau **`exFAT`**, beri nama label **`VirtualDongle`**, lalu klik **Next > Finish**.
+4. Di panel bawah, klik kanan pada kotak disk baru (`Disk 1` / `Disk 2` yang bertuliskan *Not Initialized*) -> pilih **Initialize Disk** -> pilih **MBR** -> **OK**.
+5. Klik kanan area hitam **Unallocated** -> **New Simple Volume...** -> **Next** -> pilih huruf drive (misal `E:`) -> pilih File System **`FAT32`** atau **`exFAT`**, beri nama label **`VirtualDongle`**, lalu klik **Next > Finish**.
 6. Drive `VirtualDongle (E:)` akan muncul di File Explorer dan langsung terbaca oleh KriptoBox. *(Untuk menguji auto-lock, klik kanan drive tersebut di File Explorer lalu pilih **Eject**; untuk memasangnya kembali cukup klik dua kali file `VirtualDongle.vhd`)*.
-
-```bash
-hdiutil create -size 20m -fs MS-DOS -volname VirtualDongle VirtualDongle.dmg
-hdiutil attach VirtualDongle.dmg
-```
