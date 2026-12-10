@@ -1,21 +1,55 @@
-# KriptoBox - Tugas Akhir Kriptografi
+cat << 'EOF' > README.md
 
-Aplikasi desktop (Python + Tkinter). Jalankan di Windows:
+# KriptoBox — Secure Cryptographic Vault
 
-    pip install -r requirements.txt
-    python main.py
+Aplikasi brankas keamanan informasi multi-lapis berbasis Python (**Kelompok 5 — Kriptografi IF-C**). Mendukung antarmuka **Web Lokal (Flask + Tailwind CSS)** maupun **Desktop GUI (Tkinter / ttkbootstrap)**.
 
-Uji di non-Windows (tanpa Windows Hello): `KRIPTOBOX_SKIP_BIOMETRIC=1 python main.py`
+---
 
-## Pemetaan syarat tugas
-| Syarat | Implementasi | File |
-|---|---|---|
-| Login biometrik + hanya hidup dengan dongle | Windows Hello + flashdisk USB berisi kunci acak; brankas terkunci otomatis jika dongle dicabut | modules/biometric.py, modules/dongle.py |
-| Login pakai algoritma kripto | Hash scrypt + salt acak per user | modules/auth.py |
-| Pesan teks: super enkripsi | Vigenere (klasik) -> AES-256-GCM (modern) | modules/text_crypto.py |
-| Pesan file: kripto beda dari teks | ChaCha20-Poly1305 | modules/file_crypto.py |
-| Pesan penting di database | AES-256-GCM di SQLite | modules/db_vault.py |
-| Pesan gambar: steganografi | LSB PNG, pesan dienkripsi dulu | modules/stego.py |
-| Aset penting: blockchain | SHA-256 + proof-of-work, sidik jari file | modules/blockchain.py |
+## Fitur & Algoritma Kriptografi
 
-Pertama kali: tab Registrasi -> tancapkan flashdisk -> Daftar + Jadikan Dongle.
+| No  | Fitur                          | Algoritma & Implementasi                                                                                                                                                                                               |
+| :-- | :----------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Autentikasi 3-Faktor (3FA)** | Password (`scrypt` KDF + _salt_ acak 16-byte) + USB/Virtual Dongle (token acak 32-byte + hash `SHA-256`) + Biometrik (**Touch ID** macOS / **Windows Hello** Windows) dengan _auto-lock_ otomatis saat dongle dicabut. |
+| 2   | **Super Enkripsi Teks**        | **Vigenère Cipher** (printable ASCII 32–126) $\rightarrow$ **AES-256-GCM** (format output `KB1.<Base64>`).                                                                                                             |
+| 3   | **Enkripsi File**              | **ChaCha20-Poly1305** dengan derivasi kunci `scrypt` (output `.kbx` beserta proteksi metadata nama & ekstensi file asli).                                                                                              |
+| 4   | **Database Aman**              | **SQLite** dengan enkripsi **AES-256-GCM** tingkat aplikasi + _Additional Authenticated Data_ (AAD) pengikat akun & judul.                                                                                             |
+| 5   | **Steganografi Gambar**        | Enkripsi **AES-256-GCM** + penyisipan bit ke **LSB (_Least Significant Bit_)** kanal RGB (output _lossless_ `.png`).                                                                                                   |
+| 6   | **Blockchain Aset**            | Struktur _ledger_ berantai dengan hash **SHA-256** & **Proof-of-Work** (kesulitan 4 digit nol `0000...`) untuk verifikasi keaslian file.                                                                               |
+
+---
+
+## Persiapan Lingkungan & Pustaka (_Dependencies_)
+
+### Prasyarat Umum
+
+- **Python 3.10 atau lebih baru**
+- **Pustaka Python (`requirements.txt`):**
+  - `cryptography` (implementasi `scrypt`, `AESGCM`, `ChaCha20Poly1305`, dan `SHA-256`)
+  - `Pillow` (pemrosesan citra RGB untuk steganografi LSB)
+  - `flask` (server web lokal untuk antarmuka `app.py`)
+  - `ttkbootstrap` (antarmuka desktop modern untuk `main.py`)
+  - `winrt-*` (khusus Windows, otomatis terinstal lewat `requirements.txt` untuk mengakses Windows Hello)
+
+### Persiapan Khusus Sistem Operasi
+
+1. **Pengguna macOS:**
+   - Pastikan perangkat memiliki **Touch ID** aktif (atau password macOS terdaftar pada _LocalAuthentication_).
+   - Jika menjalankan versi desktop (`main.py`), pastikan Python terpasang dengan dukungan `python-tk` (misalnya melalui installer resmi `python.org` atau `brew install python-tk`).
+   - Siapkan flashdisk USB eksternal **atau** buat **Virtual Dongle (`.dmg`)** jika tidak memakai flashdisk fisik.
+2. **Pengguna Windows:**
+   - Pastikan **Windows Hello** (PIN, Sidik Jari, atau Pengenalan Wajah) sudah diaktifkan di _Settings > Accounts > Sign-in options_.
+   - Siapkan flashdisk USB eksternal **atau** buat **Virtual Dongle (`.vhd` / `.vhdx`)** melalui _Disk Management_.
+
+---
+
+## Cara Membuat Virtual Dongle (Jika Tidak Menggunakan Flashdisk Fisik)
+
+### Di macOS (Terminal)
+
+Jalankan perintah berikut untuk membuat dan memasang (_mount_) virtual flashdisk berukuran 20 MB bernama `VirtualDongle`:
+
+```bash
+hdiutil create -size 20m -fs MS-DOS -volname VirtualDongle VirtualDongle.dmg
+hdiutil attach VirtualDongle.dmg
+```
