@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>KriptoBox – Brankas Kriptografi</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23561120'/%3E%3Cpath d='M11 14v-2a5 5 0 0 1 10 0v2' fill='none' stroke='%23c99a3b' stroke-width='2.4' stroke-linecap='round'/%3E%3Crect x='8' y='14' width='16' height='11' rx='2.5' fill='%23c99a3b'/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&family=JetBrains+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+
+    <style>
+        :root {
+            --oxblood: #561120;
+            --oxblood-deep: #3a0a15;
+            --oxblood-lift: #6e1b2e;
+            --brass: #c99a3b;
+            --brass-soft: #f1e4c2;
+            --paper: #eceef0;
+            --surface: #ffffff;
+            --ink: #1c1a1f;
+            --muted: #666873;
+            --line: #d6d8dd;
+            --ok: #1b7a4b;
+            --ok-soft: #e2f2e9;
+            --bad: #b3261e;
+            --bad-soft: #fbe6e4;
+            --tape: #211a1d;
+            --tape-ink: #eadfc9;
+            --f-head: "Archivo", "Arial Narrow", system-ui, sans-serif;
+            --f-body: "Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            --f-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--f-body);
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--ink);
+            background: var(--paper);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        h1,
+        h2,
+        h3,
+        p {
+            margin: 0;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--brass);
+            outline-offset: 2px;
+        }
+
+        .sr {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        svg.ic {
+            width: 20px;
+            height: 20px;
+            flex: none;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        /* ---------- form controls ---------- */
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .field>label,
+        .lbl {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        input[type=text],
+        input[type=password],
+        select,
+        textarea {
+            width: 100%;
+            font: inherit;
+            color: var(--ink);
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 10px 12px;
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 96px;
+            line-height: 1.55;
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: #9a9ca6;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--oxblood);
+            box-shadow: 0 0 0 3px rgba(86, 17, 32, .14);
+        }
+
+        .pw {
+            position: relative;
+        }
+
+        .pw input {
+            padding-right: 72px;
+        }
+
+        .pw button {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 0;
+            background: none;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 8px;
+            border-radius: 4px;
+        }
+
+        .pw button:hover {
+            color: var(--oxblood);
+            background: #f3eef0;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: 1px solid var(--oxblood);
+            background: var(--oxblood);
+            color: #fff;
+            font-weight: 600;
+            transition: background .15s, border-color .15s, opacity .15s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--oxblood-lift);
+            border-color: var(--oxblood-lift);
+        }
+
+        .btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: var(--oxblood);
+            border-color: var(--line);
+        }
+
+        .btn.ghost:hover:not(:disabled) {
+            background: #f6f1f2;
+            border-color: var(--oxblood);
+        }
+
+        .btn.sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        .btn.wide {
+            width: 100%;
+        }
+
+        /* segmented switch */
+        .seg {
+            display: inline-flex;
+            padding: 3px;
+            gap: 2px;
+            background: #e1e3e7;
+            border-radius: 8px;
+        }
+
+        .seg button {
+            border: 0;
+            background: none;
+            padding: 7px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .seg button.on {
+            background: var(--surface);
+            color: var(--oxblood);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+        }
+
+        /* output "tape" */
+        .tape {
+            position: relative;
+            background: var(--tape);
+            color: var(--tape-ink);
+            border-radius: 6px;
+            border-left: 4px solid var(--brass);
+        }
+
+        .tape textarea {
+            display: block;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font-family: var(--f-mono);
+            font-size: 12.5px;
+            padding: 14px 14px 14px 14px;
+            min-height: 150px;
+            box-shadow: none;
+            word-break: break-all;
+        }
+
+        .tape textarea::placeholder {
+            color: #8b8274;
+        }
+
+        .tape .tape-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 8px 0 14px;
+            font-size: 12px;
+            color: #b9ad97;
+        }
+
+        .tape .btn {
+            background: transparent;
+            border-color: #4a3f43;
+            color: var(--tape-ink);
+        }
+
+        .tape .btn:hover:not(:disabled) {
+            background: #2d2427;
+            border-color: var(--brass);
+        }
+
+        /* file drop */
+        .drop {
+            position: relative;
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: 6px;
+            text-align: center;
+            min-height: 150px;
+            padding: 18px;
+            border: 1.5px dashed #aeb1b9;
+            border-radius: 8px;
+            background: #f8f9fa;
+            color: var(--muted);
+            cursor: pointer;
+            transition: border-color .15s, background .15s;
+            overflow: hidden;
+        }
+
+        .drop:hover,
+        .drop.over,
+        .drop:focus-within {
+            border-color: var(--oxblood);
+            background: #fbf6f7;
+        }
+
+        .drop .ic {
+            width: 26px;
+            height: 26px;
+            color: var(--oxblood);
+        }
+
+        .drop-main {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .drop-name {
+            font-size: 12.5px;
+            word-break: break-all;
+        }
+
+        .drop.has {
+            border-style: solid;
+            border-color: var(--oxblood);
+            background: #fbf6f7;
+        }
+
+        .drop.slim {
+            min-height: 0;
+            grid-auto-flow: column;
+            justify-content: start;
+            justify-items: start;
+            gap: 10px;
+            padding: 9px 12px;
+            text-align: left;
+        }
+
+        .drop.slim .ic {
+            width: 18px;
+            height: 18px;
+        }
+
+        .drop.slim .drop-main {
+            font-size: 13px;
+        }
+
+        .drop-thumb {
+            max-width: 100%;
+            max-height: 120px;
+            border-radius: 4px;
+            border: 1px solid var(--line);
+        }
+
+        /* ---------- toast ---------- */
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 60;
+            max-width: min(420px, calc(100vw - 40px));
+            padding: 12px 16px 12px 14px;
+            background: var(--ink);
+            color: #fff;
+            border-radius: 6px;
+            border-left: 5px solid var(--ok);
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(20, 8, 12, .35);
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            transition: opacity .2s, transform .2s;
+        }
+
+        .toast.bad {
+            border-left-color: #ff7a70;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* =========================================================
+           LOGIN
+        ========================================================= */
+        #auth-screen {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(380px, 5fr) 6fr;
+        }
+
+        .auth-art {
+            background: var(--oxblood);
+            color: #f6ecee;
+            padding: 44px 52px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-art::after {
+            content: "";
+            position: absolute;
+            inset: auto -120px -160px auto;
+            width: 420px;
+            height: 420px;
+            border-radius: 50%;
+            border: 1px solid rgba(201, 154, 59, .25);
+            box-shadow: 0 0 0 38px rgba(201, 154, 59, .05), 0 0 0 80px rgba(201, 154, 59, .035);
+            pointer-events: none;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--f-head);
+            font-stretch: 125%;
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: .01em;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: grid;
+            place-items: center;
+            background: var(--brass);
+            color: var(--oxblood-deep);
+        }
+
+        .auth-art h1 {
+            font-family: var(--f-head);
+            font-stretch: 118%;
+            font-weight: 800;
+            font-size: clamp(28px, 3.1vw, 40px);
+            line-height: 1.08;
+            max-width: 15ch;
+        }
+
+        .keyart {
+            width: min(100%, 380px);
+            margin-top: 4px;
+        }
+
+        .keyart svg {
+            width: 100%;
+            height: auto;
+            overflow: visible;
+        }
+
+        .keyart .stick {
+            transform: translateX(-92px);
+            transition: transform .9s cubic-bezier(.65, 0, .25, 1);
+        }
+
+        .keyart .stick-body {
+            fill: #6b2535;
+            stroke: rgba(246, 236, 238, .45);
+            stroke-dasharray: 5 4;
+            transition: fill .5s;
+        }
+
+        .keyart .led {
+            fill: #4d2a33;
+            transition: fill .4s;
+        }
+
+        .keyart.seated .stick {
+            transform: none;
+        }
+
+        .keyart.seated .stick-body {
+            fill: var(--brass);
+            stroke: none;
+            stroke-dasharray: 0;
+        }
+
+        .keyart.seated .led {
+            fill: #fff7de;
+        }
+
+        .steps {
+            list-style: none;
+            margin: auto 0 0;
+            padding: 0;
+            display: grid;
+            gap: 0;
+            max-width: 420px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .steps li {
+            display: grid;
+            grid-template-columns: 30px 1fr;
+            column-gap: 14px;
+            padding-bottom: 18px;
+            position: relative;
+        }
+
+        .steps li:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: 14px;
+            top: 30px;
+            bottom: 2px;
+            width: 2px;
+            background: rgba(246, 236, 238, .2);
+        }
+
+        .steps li:last-child {
+            padding-bottom: 0;
+        }
+
+        .step-dot {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            font-family: var(--f-head);
+            font-weight: 700;
+            font-size: 13px;
+            border: 1.5px solid rgba(246, 236, 238, .45);
+            color: rgba(246, 236, 238, .8);
+            transition: all .3s;
+        }
+
+        .steps li[data-state=active] .step-dot {
+            border-color: var(--brass);
+            color: var(--brass);
+            box-shadow: 0 0 0 4px rgba(201, 154, 59, .2);
+        }
+
+        .steps li[data-state=done] .step-dot {
+            background: var(--brass);
+            border-color: var(--brass);
+            color: transparent;
+            position: relative;
+        }
+
+        .steps li[data-state=done] .step-dot::after {
+            content: "";
+            position: absolute;
+            width: 5px;
+            height: 10px;
+            border: solid var(--oxblood-deep);
+            border-width: 0 2px 2px 0;
+            transform: translateY(-1px) rotate(45deg);
+        }
+
+        .steps li[data-state=error] .step-dot {
+            border-color: #ff8a80;
+            color: #ff8a80;
+        }
+
+        .step-title {
+            font-weight: 600;
+            line-height: 30px;
+        }
+
+        .step-sub {
+            grid-column: 2;
+            font-size: 13px;
+            color: rgba(246, 236, 238, .72);
+            margin-top: -2px;
+            word-break: break-all;
+        }
+
+        .auth-form {
+            display: grid;
+            place-items: center;
+            padding: 40px 28px;
+        }
+
+        .auth-card {
+            width: min(100%, 420px);
+            display: grid;
+            gap: 22px;
+        }
+
+        .auth-card h2 {
+            font-family: var(--f-head);
+            font-stretch: 112%;
+            font-weight: 800;
+            font-size: 26px;
+        }
+
+        .auth-card form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .auth-note {
+            font-size: 12.5px;
+            color: var(--muted);
+        }
+
+        /* =========================================================
+           DASHBOARD
+        ========================================================= */
+        #main-screen {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 272px 1fr;
+        }
+
+        .side {
+            background: var(--oxblood);
+            color: #f6ecee;
+            display: flex;
+            flex-direction: column;
+            gap: 26px;
+            padding: 24px 14px 18px;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+        }
+
+        .side .brand {
+            padding: 0 10px;
+        }
+
+        .nav {
+            display: grid;
+            gap: 2px;
+        }
+
+        .nav-btn {
+            display: grid;
+            grid-template-columns: 22px 1fr;
+            column-gap: 12px;
+            align-items: center;
+            text-align: left;
+            padding: 10px 12px;
+            border: 0;
+            border-left: 3px solid transparent;
+            border-radius: 0 6px 6px 0;
+            background: none;
+            color: rgba(246, 236, 238, .78);
+            transition: background .15s, color .15s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, .06);
+            color: #fff;
+        }
+
+        .nav-btn[aria-current=page] {
+            background: rgba(255, 255, 255, .1);
+            border-left-color: var(--brass);
+            color: #fff;
+        }
+
+        .nav-btn .ic {
+            grid-row: span 2;
+        }
+
+        .nav-btn b {
+            font-weight: 600;
+        }
+
+        .nav-btn small {
+            font-size: 12px;
+            color: rgba(246, 236, 238, .6);
+        }
+
+        .dongle-card {
+            margin-top: auto;
+            padding: 14px;
+            border-radius: 8px;
+            background: var(--oxblood-deep);
+            border: 1px solid rgba(201, 154, 59, .28);
+            display: grid;
+            gap: 10px;
+        }
+
+        .dongle-card .who {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: var(--brass);
+            color: var(--oxblood-deep);
+            font-family: var(--f-head);
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .who-name {
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .who-sub {
+            font-size: 12px;
+            color: rgba(246, 236, 238, .65);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .led-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--brass);
+            box-shadow: 0 0 8px var(--brass);
+            flex: none;
+        }
+
+        .dongle-path {
+            font-family: var(--f-mono);
+            font-size: 11.5px;
+            color: rgba(246, 236, 238, .7);
+            word-break: break-all;
+        }
+
+        .dongle-card .btn {
+            background: transparent;
+            border-color: rgba(246, 236, 238, .35);
+            color: #f6ecee;
+        }
+
+        .dongle-card .btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, .08);
+            border-color: var(--brass);
+        }
+
+        .content {
+            min-width: 0;
+            padding: 36px clamp(22px, 4vw, 56px) 60px;
+            max-width: 1140px;
+            width: 100%;
+        }
+
+        .panel-head {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-end;
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .panel-head h2 {
+            font-family: var(--f-head);
+            font-stretch: 118%;
+            font-weight: 800;
+            font-size: 30px;
+            line-height: 1.1;
+        }
+
+        .panel-head p {
+            color: var(--muted);
+            margin-top: 6px;
+            max-width: 62ch;
+        }
+
+        .workbench {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .workbench.wide-left {
+            grid-template-columns: 5fr 6fr;
+        }
+
+        .sheet {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 22px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .sheet-title {
+            font-family: var(--f-head);
+            font-stretch: 108%;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .row2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        /* alur lapisan enkripsi */
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px 0;
+            margin-bottom: 20px;
+        }
+
+        .flow-node {
+            padding: 6px 12px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            border-radius: 5px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .flow-node.algo {
+            background: var(--oxblood);
+            border-color: var(--oxblood);
+            color: #fff;
+        }
+
+        .flow-sep {
+            width: 22px;
+            height: 1.5px;
+            background: var(--muted);
+            position: relative;
+        }
+
+        .flow-sep::after {
+            content: "";
+            position: absolute;
+            right: 0;
+            top: -3px;
+            border: solid var(--muted);
+            border-width: 0 1.5px 1.5px 0;
+            width: 6px;
+            height: 6px;
+            transform: rotate(-45deg);
+        }
+
+        /* daftar brankas */
+        .vlist {
+            display: grid;
+            gap: 8px;
+            max-height: 340px;
+            overflow: auto;
+        }
+
+        .vrow {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: #fafbfb;
+        }
+
+        .vrow-title {
+            font-weight: 600;
+            word-break: break-word;
+        }
+
+        .vrow-meta {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .vrow-act {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn.danger {
+            color: var(--bad);
+        }
+
+        .btn.danger:hover:not(:disabled) {
+            border-color: var(--bad);
+            background: var(--bad-soft);
+        }
+
+        .btn.danger.arm {
+            background: var(--bad);
+            border-color: var(--bad);
+            color: #fff;
+        }
+
+        .empty {
+            padding: 22px 16px;
+            border: 1.5px dashed var(--line);
+            border-radius: 6px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        /* blockchain */
+        .chain-status {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            border-left: 6px solid var(--muted);
+            background: var(--surface);
+            margin-bottom: 20px;
+        }
+
+        .chain-status.ok {
+            border-left-color: var(--ok);
+            background: var(--ok-soft);
+            border-color: #bddfcb;
+        }
+
+        .chain-status.bad {
+            border-left-color: var(--bad);
+            background: var(--bad-soft);
+            border-color: #f1bcb7;
+        }
+
+        .chain-status strong {
+            display: block;
+            font-family: var(--f-head);
+            font-stretch: 110%;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .chain-status.ok strong {
+            color: var(--ok);
+        }
+
+        .chain-status.bad strong {
+            color: var(--bad);
+        }
+
+        .chain-form {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 14px;
+            align-items: end;
+        }
+
+        .chain-form .span {
+            grid-column: 1 / -1;
+        }
+
+        .ledger {
+            list-style: none;
+            padding: 0;
+            margin: 22px 0 0;
+            display: grid;
+            gap: 0;
+        }
+
+        .blk {
+            position: relative;
+            display: grid;
+            grid-template-columns: 54px 1fr 86px;
+            gap: 4px 14px;
+            padding: 0 0 16px 0;
+        }
+
+        .blk:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: 26px;
+            top: 46px;
+            bottom: -2px;
+            width: 2px;
+            background: repeating-linear-gradient(to bottom, var(--oxblood) 0 6px, transparent 6px 10px);
+            opacity: .45;
+        }
+
+        .blk-no {
+            width: 54px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            border-radius: 6px;
+            background: var(--oxblood);
+            color: #fff;
+            font-family: var(--f-head);
+            font-stretch: 112%;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .blk-body {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            padding: 12px 14px;
+            display: grid;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .blk-name {
+            font-weight: 600;
+        }
+
+        .blk-meta {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .hashline {
+            display: grid;
+            grid-template-columns: 74px 1fr;
+            gap: 8px;
+            font-size: 12px;
+            align-items: baseline;
+        }
+
+        .hashline span:first-child {
+            color: var(--muted);
+        }
+
+        .hashline code {
+            font-family: var(--f-mono);
+            word-break: break-all;
+        }
+
+        .hashline code b {
+            color: var(--oxblood);
+            background: var(--brass-soft);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .blk-act {
+            align-self: start;
+        }
+
+        .img-twin {
+            display: grid;
+            gap: 14px;
+        }
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================= */
+        @media (max-width: 980px) {
+            #auth-screen {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-art {
+                padding: 28px 24px;
+                gap: 20px;
+            }
+
+            .auth-art h1 {
+                max-width: none;
+            }
+
+            .keyart {
+                width: min(100%, 260px);
+            }
+
+            .steps {
+                margin-top: 0;
+            }
+
+            #main-screen {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .side {
+                position: static;
+                height: auto;
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                gap: 12px;
+                padding: 14px;
+            }
+
+            .nav {
+                order: 3;
+                width: 100%;
+                display: flex;
+                overflow-x: auto;
+                gap: 4px;
+            }
+
+            .nav-btn {
+                grid-template-columns: 22px auto;
+                border-left: 0;
+                border-bottom: 3px solid transparent;
+                border-radius: 6px 6px 0 0;
+                white-space: nowrap;
+            }
+
+            .nav-btn[aria-current=page] {
+                border-bottom-color: var(--brass);
+            }
+
+            .nav-btn small {
+                display: none;
+            }
+
+            .dongle-card {
+                margin: 0 0 0 auto;
+                padding: 8px 12px;
+                flex-direction: row;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .dongle-path {
+                display: none;
+            }
+
+            .workbench,
+            .workbench.wide-left {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (max-width: 560px) {
+
+            .row2,
+            .chain-form {
+                grid-template-columns: 1fr;
+            }
+
+            .blk {
+                grid-template-columns: 1fr;
+            }
+
+            .blk:not(:last-child)::before {
+                display: none;
+            }
+
+            .blk-no {
+                width: 100%;
+                height: 34px;
+                justify-content: start;
+                padding-left: 12px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ikon -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="i-lock" viewBox="0 0 24 24">
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2.2" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+        </symbol>
+        <symbol id="i-text" viewBox="0 0 24 24">
+            <path d="M4 5.5h16v10H12l-4.5 3.5v-3.5H4z" />
+            <path d="M8 9.5h8M8 12.5h5" />
+        </symbol>
+        <symbol id="i-file" viewBox="0 0 24 24">
+            <path d="M6 3.5h8l4 4v13H6z" />
+            <path d="M14 3.5v4h4" />
+            <path d="M9.5 14.5h5" />
+        </symbol>
+        <symbol id="i-db" viewBox="0 0 24 24">
+            <ellipse cx="12" cy="6" rx="7.5" ry="2.8" />
+            <path d="M4.5 6v12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8V6" />
+            <path d="M4.5 12c0 1.6 3.4 2.8 7.5 2.8s7.5-1.2 7.5-2.8" />
+        </symbol>
+        <symbol id="i-image" viewBox="0 0 24 24">
+            <rect x="3.5" y="5" width="17" height="14" rx="2" />
+            <circle cx="9" cy="10" r="1.6" />
+            <path d="m4 17 5-4.5 3.5 3L16 12l4 4.5" />
+        </symbol>
+        <symbol id="i-chain" viewBox="0 0 24 24">
+            <rect x="3" y="9" width="8" height="6" rx="3" />
+            <rect x="13" y="9" width="8" height="6" rx="3" />
+            <path d="M9 12h6" />
+        </symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24">
+            <path d="M12 16V5m0 0-4 4m4-4 4 4" />
+            <path d="M4.5 15v3.5h15V15" />
+        </symbol>
+    </svg>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- ================= LOGIN & REGISTRASI ================= -->
+    <div id="auth-screen">
+        <aside class="auth-art">
+            <div class="brand">
+                <span class="brand-mark"><svg class="ic">
+                        <use href="#i-lock" />
+                    </svg></span>
+                KriptoBox
+            </div>
+            <h1>Brankas yang terbuka dengan tiga kunci</h1>
+
+            <div class="keyart" id="keyart" aria-hidden="true">
+                <svg viewBox="0 0 380 150">
+                    <rect x="212" y="30" width="150" height="90" rx="12" fill="#3a0a15" stroke="rgba(201,154,59,.55)"
+                        stroke-width="2" />
+                    <rect x="222" y="42" width="130" height="66" rx="5" fill="#1d0409" />
+                    <rect x="236" y="58" width="108" height="34" rx="3" fill="#2a0912" />
+                    <g class="stick">
+                        <rect class="stick-body" x="28" y="42" width="150" height="66" rx="10" stroke-width="1.5" />
+                        <rect x="178" y="58" width="104" height="34" rx="3" fill="#d8d2c4" />
+                        <rect x="252" y="64" width="22" height="7" rx="1.5" fill="#8a8473" />
+                        <rect x="252" y="79" width="22" height="7" rx="1.5" fill="#8a8473" />
+                        <circle class="led" cx="58" cy="75" r="7" />
+                        <rect x="82" y="68" width="58" height="14" rx="3" fill="rgba(58,10,21,.25)" />
+                    </g>
+                </svg>
+            </div>
+
+            <ol class="steps" id="steps">
+                <li data-step="dongle" data-state="active">
+                    <span class="step-dot">1</span>
+                    <span class="step-title">Dongle USB</span>
+                    <span class="step-sub" id="step-dongle-sub">Memeriksa flashdisk dongle…</span>
+                </li>
+                <li data-step="pass" data-state="idle">
+                    <span class="step-dot">2</span>
+                    <span class="step-title">Password</span>
+                    <span class="step-sub">Dicocokkan dengan hash scrypt</span>
+                </li>
+                <li data-step="bio" data-state="idle">
+                    <span class="step-dot">3</span>
+                    <span class="step-title">Biometrik</span>
+                    <span class="step-sub">Touch ID atau Windows Hello</span>
+                </li>
+            </ol>
+        </aside>
+
+        <main class="auth-form">
+            <div class="auth-card">
+                <div class="seg" role="group" aria-label="Pilih halaman" style="justify-self:start">
+                    <button type="button" id="tab-btn-login" class="on" onclick="switchAuthTab('login')">Masuk</button>
+                    <button type="button" id="tab-btn-reg" onclick="switchAuthTab('reg')">Daftar akun</button>
+                </div>
+
+                <form id="form-login" onsubmit="handleLogin(event)">
+                    <h2>Buka brankas</h2>
+                    <div class="field">
+                        <label for="l-user">Username</label>
+                        <input id="l-user" type="text" autocomplete="username" required />
+                    </div>
+                    <div class="field">
+                        <label for="l-pass">Password</label>
+                        <input id="l-pass" type="password" autocomplete="current-password" required />
+                    </div>
+                    <button id="btn-login" type="submit" class="btn wide" disabled>Masuk dengan biometrik</button>
+                    <p class="auth-note" id="login-note">Tombol aktif setelah dongle terdeteksi.</p>
+                </form>
+
+                <form id="form-reg" onsubmit="handleRegister(event)" hidden>
+                    <h2>Daftarkan akun dan dongle</h2>
+                    <div class="field">
+                        <label for="r-user">Username</label>
+                        <input id="r-user" type="text" autocomplete="off" required />
+                        <span class="hint">3–32 huruf atau angka.</span>
+                    </div>
+                    <div class="field">
+                        <label for="r-pass">Password</label>
+                        <input id="r-pass" type="password" autocomplete="new-password" required />
+                        <span class="hint">Minimal 10 karakter.</span>
+                    </div>
+                    <div class="field">
+                        <label for="r-drive">Flashdisk atau VirtualDongle</label>
+                        <div style="display:flex;gap:8px">
+                            <select id="r-drive"></select>
+                            <button type="button" class="btn ghost" onclick="loadDrives()">Muat ulang</button>
+                        </div>
+                        <span class="hint">Berkas kunci acak akan ditulis ke drive ini.</span>
+                    </div>
+                    <button type="submit" class="btn wide">Daftar dan jadikan dongle</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= DASHBOARD ================= -->
+    <div id="main-screen" hidden>
+        <aside class="side">
+            <div class="brand">
+                <span class="brand-mark"><svg class="ic">
+                        <use href="#i-lock" />
+                    </svg></span>
+                KriptoBox
+            </div>
+
+            <nav class="nav" aria-label="Modul">
+                <button class="nav-btn" id="nav-text" onclick="showPanel('text')" aria-current="page">
+                    <svg class="ic">
+                        <use href="#i-text" />
+                    </svg><b>Pesan teks</b><small>Vigenère lalu AES-256-GCM</small>
+                </button>
+                <button class="nav-btn" id="nav-file" onclick="showPanel('file')">
+                    <svg class="ic">
+                        <use href="#i-file" />
+                    </svg><b>Enkripsi file</b><small>ChaCha20-Poly1305</small>
+                </button>
+                <button class="nav-btn" id="nav-vault" onclick="showPanel('vault')">
+                    <svg class="ic">
+                        <use href="#i-db" />
+                    </svg><b>Database aman</b><small>AES-256-GCM di SQLite</small>
+                </button>
+                <button class="nav-btn" id="nav-stego" onclick="showPanel('stego')">
+                    <svg class="ic">
+                        <use href="#i-image" />
+                    </svg><b>Steganografi</b><small>LSB pada citra PNG</small>
+                </button>
+                <button class="nav-btn" id="nav-chain" onclick="showPanel('chain')">
+                    <svg class="ic">
+                        <use href="#i-chain" />
+                    </svg><b>Blockchain aset</b><small>SHA-256 dan proof-of-work</small>
+                </button>
+            </nav>
+
+            <div class="dongle-card">
+                <div class="who">
+                    <span class="avatar" id="avatar">?</span>
+                    <div>
+                        <div class="who-name" id="active-user"></div>
+                        <div class="who-sub"><span class="led-dot"></span>Dongle aktif</div>
+                    </div>
+                </div>
+                <div class="dongle-path" id="dongle-path"></div>
+                <button class="btn sm" onclick="handleLogout()">Kunci dan keluar</button>
+            </div>
+        </aside>
+
+        <main class="content">
+            <!-- PANEL 1: PESAN TEKS -->
+            <section id="panel-text" class="panel">
+                <div class="panel-head">
+                    <div>
+                        <h2>Pesan teks</h2>
+                        <p>Teks diacak dengan cipher klasik terlebih dahulu, lalu dikunci lagi dengan enkripsi modern.
+                        </p>
+                    </div>
+                    <div class="seg" data-target="t-mode" role="group" aria-label="Mode">
+                        <button type="button" class="on" data-v="encrypt">Enkripsi</button>
+                        <button type="button" data-v="decrypt">Dekripsi</button>
+                    </div>
+                    <input type="hidden" id="t-mode" value="encrypt" />
+                </div>
+
+                <div class="flow" id="t-flow" aria-label="Urutan lapisan"></div>
+
+                <div class="workbench">
+                    <div class="sheet">
+                        <div class="field">
+                            <label for="t-input" id="t-in-label">Teks asli</label>
+                            <textarea id="t-input" rows="5"
+                                placeholder="Ketik pesan yang ingin dirahasiakan"></textarea>
+                        </div>
+                        <div class="row2">
+                            <div class="field">
+                                <label for="t-pw">Password AES-256</label>
+                                <input id="t-pw" type="password" autocomplete="off" />
+                            </div>
+                            <div class="field">
+                                <label for="t-vk">Kunci Vigenère</label>
+                                <input id="t-vk" type="text" autocomplete="off" />
+                            </div>
+                        </div>
+                        <button id="t-go" class="btn" onclick="processText()">Enkripsi teks</button>
+                    </div>
+
+                    <div class="field">
+                        <span class="lbl" id="t-out-label">Ciphertext</span>
+                        <div class="tape">
+                            <div class="tape-bar">
+                                <span>Hasil</span>
+                                <button class="btn sm" onclick="copyTextOut()">Salin</button>
+                            </div>
+                            <textarea id="t-output" rows="8" readonly aria-labelledby="t-out-label"
+                                placeholder="Hasil muncul di sini"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 2: ENKRIPSI FILE -->
+            <section id="panel-file" class="panel" hidden>
+                <div class="panel-head">
+                    <div>
+                        <h2>Enkripsi file</h2>
+                        <p>Berkas apa pun diubah menjadi format terautentikasi <code>.kbx</code>. Jika file diubah
+                            orang lain, dekripsi akan gagal.</p>
+                    </div>
+                    <div class="seg" data-target="f-mode" role="group" aria-label="Mode">
+                        <button type="button" class="on" data-v="encrypt">Enkripsi</button>
+                        <button type="button" data-v="decrypt">Dekripsi</button>
+                    </div>
+                    <input type="hidden" id="f-mode" value="encrypt" />
+                </div>
+
+                <div class="workbench">
+                    <label class="drop" for="f-file">
+                        <input id="f-file" type="file" class="sr" />
+                        <svg class="ic">
+                            <use href="#i-upload" />
+                        </svg>
+                        <span class="drop-main" id="f-drop-main">Pilih berkas atau seret ke sini</span>
+                        <span class="drop-name" data-empty="Belum ada berkas dipilih">Belum ada berkas dipilih</span>
+                    </label>
+
+                    <div class="sheet">
+                        <div class="field">
+                            <label for="f-pw">Password file</label>
+                            <input id="f-pw" type="password" autocomplete="off" />
+                            <span class="hint" id="f-hint">Hasil diunduh sebagai nama-asli.kbx</span>
+                        </div>
+                        <button id="f-go" class="btn" onclick="processFile()">Enkripsi dan unduh</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 3: DATABASE AMAN -->
+            <section id="panel-vault" class="panel" hidden>
+                <div class="panel-head">
+                    <div>
+                        <h2>Database aman</h2>
+                        <p>Isi pesan dienkripsi lebih dulu, baru disimpan ke tabel <code>vault_messages</code>.</p>
+                    </div>
+                </div>
+
+                <div class="workbench wide-left">
+                    <div class="sheet">
+                        <div class="sheet-title">Simpan pesan baru</div>
+                        <div class="field">
+                            <label for="v-title">Judul</label>
+                            <input id="v-title" type="text" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="v-msg">Isi pesan rahasia</label>
+                            <textarea id="v-msg" rows="4"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="v-pw">Password enkripsi</label>
+                            <input id="v-pw" type="password" autocomplete="off" />
+                        </div>
+                        <button id="v-save" class="btn" onclick="saveVault()">Enkripsi dan simpan</button>
+                    </div>
+
+                    <div class="sheet">
+                        <div class="sheet-title">Pesan tersimpan</div>
+                        <div class="field">
+                            <label for="v-read-pw">Password untuk membuka pesan</label>
+                            <input id="v-read-pw" type="password" autocomplete="off" />
+                        </div>
+                        <div id="v-list" class="vlist"></div>
+                        <div class="tape">
+                            <div class="tape-bar"><span>Isi pesan</span></div>
+                            <textarea id="v-out" rows="3" readonly aria-label="Hasil dekripsi"
+                                placeholder="Pilih Buka pada salah satu pesan"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 4: STEGANOGRAFI -->
+            <section id="panel-stego" class="panel" hidden>
+                <div class="panel-head">
+                    <div>
+                        <h2>Steganografi</h2>
+                        <p>Pesan dienkripsi dengan AES-256-GCM, lalu disembunyikan pada bit terendah piksel gambar.
+                            Gambar hasil tampak sama dengan aslinya.</p>
+                    </div>
+                </div>
+
+                <div class="workbench">
+                    <div class="sheet">
+                        <div class="sheet-title">Sisipkan pesan</div>
+                        <label class="drop" for="s-in-img" data-preview>
+                            <input id="s-in-img" type="file" accept="image/*" class="sr" />
+                            <svg class="ic">
+                                <use href="#i-image" />
+                            </svg>
+                            <span class="drop-main">Pilih gambar sampul</span>
+                            <span class="drop-name" data-empty="PNG, BMP, atau JPG">PNG, BMP, atau JPG</span>
+                        </label>
+                        <div class="field">
+                            <label for="s-msg">Pesan rahasia</label>
+                            <textarea id="s-msg" rows="3"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="s-in-pw">Password stego</label>
+                            <input id="s-in-pw" type="password" autocomplete="off" />
+                        </div>
+                        <button id="s-embed" class="btn" onclick="stegoEmbed()">Sisipkan dan unduh PNG</button>
+                    </div>
+
+                    <div class="sheet">
+                        <div class="sheet-title">Ekstrak pesan</div>
+                        <label class="drop" for="s-out-img" data-preview>
+                            <input id="s-out-img" type="file" accept="image/png" class="sr" />
+                            <svg class="ic">
+                                <use href="#i-image" />
+                            </svg>
+                            <span class="drop-main">Pilih gambar stego</span>
+                            <span class="drop-name" data-empty="Hanya PNG hasil penyisipan">Hanya PNG hasil
+                                penyisipan</span>
+                        </label>
+                        <div class="field">
+                            <label for="s-out-pw">Password stego</label>
+                            <input id="s-out-pw" type="password" autocomplete="off" />
+                        </div>
+                        <button id="s-extract" class="btn" onclick="stegoExtract()">Ekstrak pesan</button>
+                        <div class="tape">
+                            <div class="tape-bar"><span>Pesan tersembunyi</span></div>
+                            <textarea id="s-result" rows="3" readonly aria-label="Hasil ekstraksi"
+                                placeholder="Hasil ekstraksi muncul di sini"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANEL 5: BLOCKCHAIN ASET -->
+            <section id="panel-chain" class="panel" hidden>
+                <div class="panel-head">
+                    <div>
+                        <h2>Blockchain aset</h2>
+                        <p>Setiap aset dicatat sebagai blok yang terkait dengan blok sebelumnya. Ubah satu blok dan
+                            seluruh rantai setelahnya tidak valid.</p>
+                    </div>
+                </div>
+
+                <div id="c-status-box" class="chain-status">
+                    <div>
+                        <strong id="c-status-title">Memeriksa rantai</strong>
+                        <span id="c-status" class="hint">Menghitung ulang hash setiap blok…</span>
+                    </div>
+                    <button class="btn ghost sm" onclick="loadChain()">Verifikasi ulang</button>
+                </div>
+
+                <div class="workbench wide-left">
+                    <div class="sheet">
+                        <div class="sheet-title">Catat aset baru</div>
+                        <div class="field">
+                            <label for="c-name">Nama aset</label>
+                            <input id="c-name" type="text" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <label for="c-desc">Deskripsi</label>
+                            <input id="c-desc" type="text" autocomplete="off" />
+                        </div>
+                        <div class="field">
+                            <span class="lbl">File aset (opsional)</span>
+                            <label class="drop slim" for="c-file">
+                                <input id="c-file" type="file" class="sr" />
+                                <svg class="ic">
+                                    <use href="#i-upload" />
+                                </svg>
+                                <span class="drop-main">Pilih file</span>
+                                <span class="drop-name" data-empty="Sidik jari SHA-256 akan dicatat">Sidik jari SHA-256
+                                    akan dicatat</span>
+                            </label>
+                        </div>
+                        <button id="c-add" class="btn" onclick="addChain()">Mining dan catat blok</button>
+                    </div>
+
+                    <div class="sheet">
+                        <div class="sheet-title">Uji keaslian file</div>
+                        <p class="hint">Pilih file pembanding di bawah, lalu tekan Cek file pada blok yang ingin
+                            dicocokkan.</p>
+                        <label class="drop slim" for="c-verify-file">
+                            <input id="c-verify-file" type="file" class="sr" />
+                            <svg class="ic">
+                                <use href="#i-upload" />
+                            </svg>
+                            <span class="drop-main">File pembanding</span>
+                            <span class="drop-name" data-empty="Belum dipilih">Belum dipilih</span>
+                        </label>
+                    </div>
+                </div>
+
+                <ol id="c-list" class="ledger"></ol>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
+            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+        /* ---------- toast ---------- */
+        let toastTimer;
+        function toast(msg, isErr = false) {
+            const el = $("toast");
+            el.textContent = msg;
+            el.className = "toast show" + (isErr ? " bad" : "");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove("show"), 4200);
+        }
+
+        /* ---------- helper jaringan ---------- */
+        async function postJSON(url, body) {
+            try {
+                const r = await fetch(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(body),
+                });
+                return await r.json();
+            } catch (e) {
+                return { ok: false, error: "Tidak dapat menghubungi server." };
+            }
+        }
+
+        async function postForm(url, fd) {
+            try {
+                return await fetch(url, { method: "POST", body: fd });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function errOf(resp) {
+            if (!resp) return "Tidak dapat menghubungi server.";
+            try { return (await resp.json()).error || "Terjadi kesalahan."; }
+            catch (e) { return "Terjadi kesalahan."; }
+        }
+
+        async function busy(btn, label, fn) {
+            const orig = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = label;
+            try { return await fn(); }
+            finally { btn.disabled = false; btn.textContent = orig; }
+        }
+
+        function download(blob, name) {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
+        /* ---------- tombol lihat/sembunyi password ---------- */
+        document.querySelectorAll("input[type=password]").forEach((inp) => {
+            const wrap = document.createElement("div");
+            wrap.className = "pw";
+            inp.parentNode.insertBefore(wrap, inp);
+            wrap.appendChild(inp);
+            const b = document.createElement("button");
+            b.type = "button";
+            b.textContent = "Lihat";
+            b.setAttribute("aria-label", "Tampilkan atau sembunyikan password");
+            b.onclick = () => {
+                const show = inp.type === "password";
+                inp.type = show ? "text" : "password";
+                b.textContent = show ? "Sembunyi" : "Lihat";
+            };
+            wrap.appendChild(b);
+        });
+
+        /* ---------- saklar segmen (mode) ---------- */
+        document.querySelectorAll(".seg[data-target]").forEach((seg) => {
+            seg.addEventListener("click", (e) => {
+                const b = e.target.closest("button[data-v]");
+                if (!b) return;
+                seg.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+                $(seg.dataset.target).value = b.dataset.v;
+                if (seg.dataset.target === "t-mode") syncTextMode();
+                if (seg.dataset.target === "f-mode") syncFileMode();
+            });
+        });
+
+        function syncTextMode() {
+            const enc = $("t-mode").value === "encrypt";
+            const nodes = enc
+                ? ["Teks asli", "Vigenère", "AES-256-GCM", "Ciphertext KB1"]
+                : ["Ciphertext KB1", "AES-256-GCM", "Vigenère", "Teks asli"];
+            $("t-flow").innerHTML = nodes.map((n, i) =>
+                (i ? '<span class="flow-sep"></span>' : "") +
+                `<span class="flow-node${i === 1 || i === 2 ? " algo" : ""}">${n}</span>`).join("");
+            $("t-in-label").textContent = enc ? "Teks asli" : "Ciphertext (diawali KB1)";
+            $("t-out-label").textContent = enc ? "Ciphertext" : "Teks asli";
+            $("t-input").placeholder = enc ? "Ketik pesan yang ingin dirahasiakan" : "Tempel ciphertext KB1… di sini";
+            $("t-go").textContent = enc ? "Enkripsi teks" : "Dekripsi teks";
+        }
+
+        function syncFileMode() {
+            const enc = $("f-mode").value === "encrypt";
+            $("f-go").textContent = enc ? "Enkripsi dan unduh" : "Dekripsi dan unduh";
+            $("f-hint").textContent = enc ? "Hasil diunduh sebagai nama-asli.kbx" : "Pilih berkas .kbx. Nama asli dipulihkan otomatis.";
+            $("f-drop-main").textContent = enc ? "Pilih berkas atau seret ke sini" : "Pilih berkas .kbx atau seret ke sini";
+        }
+        syncTextMode();
+
+        /* ---------- zona drop berkas ---------- */
+        const previewUrls = new WeakMap();
+        function fmtSize(n) {
+            if (n < 1024) return n + " B";
+            if (n < 1048576) return (n / 1024).toFixed(1) + " KB";
+            return (n / 1048576).toFixed(1) + " MB";
+        }
+        function syncDrop(input) {
+            const drop = input.closest(".drop");
+            const name = drop.querySelector(".drop-name");
+            const f = input.files[0];
+            drop.classList.toggle("has", !!f);
+            name.textContent = f ? `${f.name} (${fmtSize(f.size)})` : name.dataset.empty;
+            if (drop.hasAttribute("data-preview")) {
+                const old = drop.querySelector(".drop-thumb");
+                if (old) { URL.revokeObjectURL(old.src); old.remove(); }
+                if (f && f.type.startsWith("image/")) {
+                    const img = document.createElement("img");
+                    img.className = "drop-thumb";
+                    img.alt = "Pratinjau gambar";
+                    img.src = URL.createObjectURL(f);
+                    drop.insertBefore(img, name);
+                }
+            }
+        }
+        function resetDrop(id) { const i = $(id); i.value = ""; syncDrop(i); }
+
+        document.querySelectorAll(".drop input[type=file]").forEach((inp) => {
+            const drop = inp.closest(".drop");
+            inp.addEventListener("change", () => syncDrop(inp));
+            ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => {
+                e.preventDefault(); drop.classList.add("over");
+            }));
+            ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => {
+                e.preventDefault(); drop.classList.remove("over");
+            }));
+            drop.addEventListener("drop", (e) => {
+                if (e.dataTransfer.files.length) {
+                    inp.files = e.dataTransfer.files;
+                    syncDrop(inp);
+                }
+            });
+        });
+
+        /* ---------- auth ---------- */
+        function switchAuthTab(tab) {
+            $("form-login").hidden = tab !== "login";
+            $("form-reg").hidden = tab !== "reg";
+            $("tab-btn-login").classList.toggle("on", tab === "login");
+            $("tab-btn-reg").classList.toggle("on", tab === "reg");
+            if (tab === "reg") loadDrives();
+        }
+
+        async function loadDrives() {
+            try {
+                const r = await fetch("/api/drives").then((res) => res.json());
+                const sel = $("r-drive");
+                sel.innerHTML = r.drives.length
+                    ? r.drives.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")
+                    : `<option value="">Tidak ada USB atau VirtualDongle terpasang</option>`;
+            } catch (e) { }
+        }
+
+        function setStep(name, state, sub) {
+            const li = document.querySelector(`.steps li[data-step="${name}"]`);
+            li.dataset.state = state;
+            if (sub) li.querySelector(".step-sub").textContent = sub;
+        }
+
+        let wasLoggedIn = false;
+        let loggingIn = false;
+        async function pollStatus() {
+            try {
+                const s = await fetch("/api/status").then((r) => r.json());
+                const btnLogin = $("btn-login");
+
+                $("keyart").classList.toggle("seated", !!s.dongle_detected);
+                if (s.dongle_detected) {
+                    setStep("dongle", "done", `Terdeteksi di ${s.dongle_path} (akun ${s.dongle_user})`);
+                    if (!loggingIn) btnLogin.disabled = false;
+                    $("login-note").textContent = "Dongle terdeteksi. Masukkan password lalu verifikasi biometrik.";
+                    const u = $("l-user");
+                    if (!u.value) u.value = s.dongle_user;
+                } else {
+                    setStep("dongle", "active", "Belum terpasang. Tancapkan flashdisk dongle.");
+                    btnLogin.disabled = true;
+                    $("login-note").textContent = "Tombol aktif setelah dongle terdeteksi.";
+                }
+
+                if (s.logged_in) {
+                    $("auth-screen").hidden = true;
+                    $("main-screen").hidden = false;
+                    $("active-user").textContent = s.user;
+                    $("avatar").textContent = (s.user || "?").charAt(0);
+                    $("dongle-path").textContent = s.dongle_path || "";
+                    if (!wasLoggedIn) { loadVault(); loadChain(); }
+                    wasLoggedIn = true;
+                } else {
+                    if (wasLoggedIn) toast("Dongle dicabut. Brankas otomatis dikunci.", true);
+                    wasLoggedIn = false;
+                    $("auth-screen").hidden = false;
+                    $("main-screen").hidden = true;
+                }
+            } catch (e) { }
+        }
+        setInterval(pollStatus, 2000);
+        pollStatus();
+        loadDrives();
+
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = e.submitter || e.target.querySelector("button[type=submit]");
+            const res = await busy(btn, "Mendaftarkan…", () => postJSON("/api/register", {
+                username: $("r-user").value,
+                password: $("r-pass").value,
+                drive: $("r-drive").value,
+            }));
+            if (!res.ok) return toast(res.error, true);
+            toast(res.message);
+            $("r-pass").value = "";
+            switchAuthTab("login");
+            pollStatus();
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = $("btn-login");
+            loggingIn = true;
+            setStep("pass", "active");
+            setStep("bio", "active", "Menunggu verifikasi Touch ID atau Windows Hello…");
+            const res = await busy(btn, "Memverifikasi…", () => postJSON("/api/login", {
+                username: $("l-user").value,
+                password: $("l-pass").value,
+            }));
+            loggingIn = false;
+            if (!res.ok) {
+                setStep("pass", "idle");
+                setStep("bio", "idle", "Touch ID atau Windows Hello");
+                pollStatus();
+                return toast(res.error, true);
+            }
+            setStep("pass", "done");
+            setStep("bio", "done", "Terverifikasi");
+            $("l-pass").value = "";
+            toast("Brankas terbuka.");
+            await pollStatus();
+            setStep("pass", "idle");
+            setStep("bio", "idle", "Touch ID atau Windows Hello");
+        }
+
+        async function handleLogout() {
+            await fetch("/api/logout", { method: "POST" });
+            wasLoggedIn = false;
+            pollStatus();
+        }
+
+        /* ---------- navigasi panel ---------- */
+        function showPanel(name) {
+            document.querySelectorAll(".panel").forEach((p) => p.hidden = true);
+            $("panel-" + name).hidden = false;
+            document.querySelectorAll(".nav-btn").forEach((b) => b.removeAttribute("aria-current"));
+            $("nav-" + name).setAttribute("aria-current", "page");
+            if (name === "vault") loadVault();
+            if (name === "chain") loadChain();
+        }
+
+        /* ---------- 1. teks ---------- */
+        async function processText() {
+            const res = await busy($("t-go"), "Memproses…", () => postJSON("/api/text", {
+                mode: $("t-mode").value,
+                text: $("t-input").value,
+                password: $("t-pw").value,
+                vigenere_key: $("t-vk").value,
+            }));
+            if (!res.ok) return toast(res.error, true);
+            $("t-output").value = res.result;
+        }
+
+        async function copyTextOut() {
+            const v = $("t-output").value;
+            if (!v) return toast("Belum ada hasil untuk disalin.", true);
+            try { await navigator.clipboard.writeText(v); toast("Hasil disalin ke clipboard."); }
+            catch (e) { toast("Browser menolak akses clipboard.", true); }
+        }
+
+        /* ---------- 2. file ---------- */
+        async function processFile() {
+            const f = $("f-file").files[0];
+            if (!f) return toast("Pilih file terlebih dahulu.", true);
+            const fd = new FormData();
+            fd.append("mode", $("f-mode").value);
+            fd.append("password", $("f-pw").value);
+            fd.append("file", f);
+            await busy($("f-go"), "Memproses…", async () => {
+                const resp = await postForm("/api/file", fd);
+                if (!resp || !resp.ok) return toast(await errOf(resp), true);
+                const blob = await resp.blob();
+                const disp = resp.headers.get("Content-Disposition") || "";
+                const m = disp.match(/filename\*?=(?:UTF-8'')?"?([^";]+)"?/i);
+                download(blob, m ? decodeURIComponent(m[1]) : "hasil_kripto");
+                toast("File berhasil diproses dan diunduh.");
+            });
+        }
+
+        /* ---------- 3. database ---------- */
+        async function loadVault() {
+            let res;
+            try { res = await fetch("/api/vault").then((r) => r.json()); } catch (e) { return; }
+            if (!res.ok) return;
+            $("v-list").innerHTML = res.items.length ? res.items.map((i) => `
+                <div class="vrow">
+                    <span class="vrow-title">${esc(i.title)}</span>
+                    <span class="vrow-meta">Pesan ${esc(i.id)}, dibuat ${esc(i.created_at)}</span>
+                    <div class="vrow-act">
+                        <button class="btn ghost sm" onclick="readVault(${Number(i.id)})">Buka</button>
+                        <button class="btn ghost sm danger" onclick="delVault(this, ${Number(i.id)})">Hapus</button>
+                    </div>
+                </div>`).join("")
+                : `<div class="empty">Belum ada pesan. Pesan yang Anda simpan akan muncul di sini dalam keadaan terenkripsi.</div>`;
+        }
+
+        async function saveVault() {
+            const res = await busy($("v-save"), "Mengenkripsi…", () => postJSON("/api/vault", {
+                title: $("v-title").value,
+                message: $("v-msg").value,
+                password: $("v-pw").value,
+            }));
+            if (!res.ok) return toast(res.error, true);
+            ["v-title", "v-msg", "v-pw"].forEach((id) => $(id).value = "");
+            toast("Pesan terenkripsi dan tersimpan di database.");
+            loadVault();
+        }
+
+        async function readVault(id) {
+            const res = await postJSON(`/api/vault/${id}/read`, { password: $("v-read-pw").value });
+            if (!res.ok) return toast(res.error, true);
+            $("v-out").value = res.message;
+        }
+
+        async function delVault(btn, id) {
+            if (!btn.classList.contains("arm")) {
+                btn.classList.add("arm");
+                btn.textContent = "Yakin hapus?";
+                setTimeout(() => { btn.classList.remove("arm"); btn.textContent = "Hapus"; }, 3000);
+                return;
+            }
+            await fetch(`/api/vault/${id}`, { method: "DELETE" });
+            $("v-out").value = "";
+            loadVault();
+        }
+
+        /* ---------- 4. steganografi ---------- */
+        async function stegoEmbed() {
+            const f = $("s-in-img").files[0];
+            if (!f) return toast("Pilih gambar terlebih dahulu.", true);
+            const fd = new FormData();
+            fd.append("image", f);
+            fd.append("message", $("s-msg").value);
+            fd.append("password", $("s-in-pw").value);
+            await busy($("s-embed"), "Menyisipkan…", async () => {
+                const resp = await postForm("/api/stego/embed", fd);
+                if (!resp || !resp.ok) return toast(await errOf(resp), true);
+                download(await resp.blob(), "stego_" + f.name.replace(/\.[^.]+$/, "") + ".png");
+                toast("Gambar stego berhasil dibuat dan diunduh.");
+            });
+        }
+
+        async function stegoExtract() {
+            const f = $("s-out-img").files[0];
+            if (!f) return toast("Pilih gambar stego terlebih dahulu.", true);
+            const fd = new FormData();
+            fd.append("image", f);
+            fd.append("password", $("s-out-pw").value);
+            await busy($("s-extract"), "Mengekstrak…", async () => {
+                const resp = await postForm("/api/stego/extract", fd);
+                if (!resp || !resp.ok) return toast(await errOf(resp), true);
+                const res = await resp.json();
+                $("s-result").value = res.message;
+                toast("Pesan rahasia berhasil diekstrak.");
+            });
+        }
+
+        /* ---------- 5. blockchain ---------- */
+        // nol di awal hash = bukti proof-of-work, jadi disorot
+        function hashHtml(h, n) {
+            const s = String(h || "");
+            const cut = s.slice(0, n);
+            const z = (cut.match(/^0+/) || [""])[0];
+            return `<b>${esc(z)}</b>${esc(cut.slice(z.length))}…`;
+        }
+
+        async function loadChain() {
+            let res;
+            try { res = await fetch("/api/chain").then((r) => r.json()); } catch (e) { return; }
+            if (!res.ok) return;
+            const box = $("c-status-box");
+            box.className = "chain-status " + (res.valid ? "ok" : "bad");
+            $("c-status-title").textContent = res.valid ? "Rantai valid" : "Rantai rusak";
+            $("c-status").textContent = res.status_msg;
+
+            $("c-list").innerHTML = res.assets.length ? res.assets.map((a) => `
+                <li class="blk">
+                    <span class="blk-no" title="Nomor blok">${esc(a.idx)}</span>
+                    <div class="blk-body">
+                        <span class="blk-name">${esc(a.name)}</span>
+                        <span class="blk-meta">${esc(a.owner)}, ${esc(a.time_fmt)}</span>
+                        <div class="hashline"><span>Hash blok</span><code title="${esc(a.hash)}">${hashHtml(a.hash, 28)}</code></div>
+                        <div class="hashline"><span>SHA-256 file</span><code title="${esc(a.file_sha256 || "")}">${a.file_sha256 ? esc(a.file_sha256.slice(0, 28)) + "…" : "Tanpa file"}</code></div>
+                    </div>
+                    <div class="blk-act">
+                        ${a.file_sha256 ? `<button class="btn ghost sm" onclick="checkAssetFile(${Number(a.idx)})">Cek file</button>` : ""}
+                    </div>
+                </li>`).join("")
+                : `<li class="empty">Belum ada aset tercatat. Isi formulir di atas untuk menambahkan blok pertama.</li>`;
+        }
+
+        async function addChain() {
+            const fd = new FormData();
+            fd.append("name", $("c-name").value);
+            fd.append("desc", $("c-desc").value);
+            const f = $("c-file").files[0];
+            if (f) fd.append("file", f);
+            await busy($("c-add"), "Mining blok…", async () => {
+                const resp = await postForm("/api/chain", fd);
+                let res = { ok: false, error: "Tidak dapat menghubungi server." };
+                if (resp) { try { res = await resp.json(); } catch (e) { } }
+                if (!res.ok) return toast(res.error, true);
+                $("c-name").value = "";
+                $("c-desc").value = "";
+                resetDrop("c-file");
+                toast("Aset berhasil dicatat ke blockchain.");
+                loadChain();
+            });
+        }
+
+        async function checkAssetFile(idx) {
+            const f = $("c-verify-file").files[0];
+            if (!f) return toast("Pilih File pembanding terlebih dahulu.", true);
+            const fd = new FormData();
+            fd.append("file", f);
+            const resp = await postForm(`/api/chain/${idx}/check`, fd);
+            let res = { ok: false, error: "Tidak dapat menghubungi server." };
+            if (resp) { try { res = await resp.json(); } catch (e) { } }
+            if (!res.ok) return toast(res.error, true);
+            toast(res.match
+                ? "File asli. Hash SHA-256 cocok dengan blok."
+                : "File berbeda atau sudah diubah. Hash SHA-256 tidak cocok.", !res.match);
+        }
+    </script>
+</body>
+
+</html>

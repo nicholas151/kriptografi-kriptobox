@@ -1,0 +1,7 @@
+cryptography>=42
+Pillow>=10
+flask>=3.0
+ttkbootstrap>=1.10
+winrt-runtime; sys_platform == "win32"
+winrt-Windows.Foundation; sys_platform == "win32"
+winrt-Windows.Security.Credentials.UI; sys_platform == "win32"
