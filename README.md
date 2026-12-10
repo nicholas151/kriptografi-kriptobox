@@ -46,8 +46,10 @@ Aplikasi brankas keamanan informasi multi-lapis berbasis Python (**Kelompok 5 â€
 ## Cara Membuat Virtual Dongle (Jika Tidak Menggunakan Flashdisk Fisik)
 
 ### Di macOS (Terminal)
-
-Jalankan perintah berikut untuk membuat dan memasang (_mount_) virtual flashdisk berukuran 20 MB bernama `VirtualDongle`:
+Jalankan perintah berikut untuk membuat dan memasang (*mount*) virtual flashdisk berukuran 20 MB bernama `VirtualDongle`:
+```bash
+hdiutil create -size 20m -fs MS-DOS -volname VirtualDongle VirtualDongle.dmg
+hdiutil attach VirtualDongle.dmg
 
 ### Di Windows (Disk Management)
 1. Tekan `Win + R`, ketik `diskmgmt.msc`, lalu tekan **Enter** untuk membuka **Disk Management**.
